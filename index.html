@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  <title>Frontend Mentor | Weather app</title>
+  <style>
+    :root {
+      /* Colors from style-guide */
+      --neutral-900: 243deg 96% 9%;
+      --neutral-800: 243deg 27% 20%;
+      --neutral-700: 243deg 23% 24%;
+      --neutral-600: 243deg 23% 30%;
+      --neutral-300: 240deg 6% 70%;
+      --neutral-200: 250deg 6% 84%;
+      --neutral-0: 0deg 0% 100%;
+      --orange-500: 28deg 100% 52%;
+      --blue-500: 233deg 67% 56%;
+      --blue-700: 248deg 70% 36%;
+      
+      /* Typography */
+      --font-family-body: 'DM Sans', sans-serif;
+      --font-family-heading: 'Bricolage Grotesque', sans-serif;
+      --body-size: 1.125rem;
+      
+      /* Spacing */
+      --container-padding: 1.5rem;
+      --section-gap: 1.5rem;
+      
+      /* Shadows, radii */
+      --shadow-sm: 0 1px 3px 0 hsl(var(--neutral-900) / 0.3);
+      --shadow-md: 0 10px 25px 0 hsl(var(--neutral-900) / 0.3);
+      --radius: 12px;
+      --radius-lg: 20px;
+    }
+
+    /* Font faces */
+    @font-face {
+      font-family: 'DM Sans';
+      src: url('./assets/fonts/DM_Sans/DMSans-VariableFont_opsz,wght.ttf') format('truetype-variations');
+      font-weight: 100 1000;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Bricolage Grotesque';
+      src: url('./assets/fonts/Bricolage_Grotesque/BricolageGrotesque-VariableFont_opsz,wdth,wght.ttf') format('truetype-variations');
+      font-weight: 200 1000;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    .attribution { 
+      font-size: 0.6875rem; 
+      text-align: center; 
+      padding: 2rem 0;
+      opacity: 0.5;
+    }
+    .attribution a { 
+      color: hsl(228, 45%, 44%); 
+    }
+
+    /* Base styles */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-family-body);
+      font-size: var(--body-size);
+      font-weight: 400;
+      line-height: 1.5;
+      color: hsl(var(--neutral-0));
+      background: linear-gradient(180deg, hsl(243, 96%, 9%) 0%, hsl(243, 80%, 12%) 100%);
+      min-height: 100vh;
+      padding: var(--container-padding);
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .logo-icon {
+      width: 24px;
+      height: 24px;
+      color: hsl(var(--orange-500));
+    }
+
+    .units-dropdown {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: hsla(var(--neutral-0), 0.1);
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid hsla(var(--neutral-0), 0.2);
+      cursor: pointer;
+      font-size: 0.875rem;
+      color: inherit;
+    }
+
+    .units-dropdown:hover {
+      background: hsla(var(--neutral-0), 0.15);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-family: var(--font-family-heading);
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Search */
+    .search-section {
+      display: flex;
+      justify-content: center;
+    }
+
+    .search-container {
+      display: flex;
+      background: hsla(var(--neutral-0), 0.1);
+      border-radius: var(--radius);
+      border: 1px solid hsla(var(--neutral-0), 0.2);
+      overflow: hidden;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 0.875rem 1rem;
+      font-size: 1rem;
+      color: inherit;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: hsl(var(--neutral-300));
+    }
+
+    .search-btn {
+      background: hsl(var(--blue-500));
+      border: none;
+      padding: 0.875rem 1.5rem;
+      color: hsl(var(--neutral-0));
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      font-size: 0.875rem;
+    }
+
+    .search-btn:hover {
+      background: hsl(var(--blue-700));
+    }
+
+    /* Main Content Grid */
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 900px) {
+      .main-content {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    /* Current Weather Card */
+    .current-weather {
+      background: linear-gradient(135deg, hsl(233, 67%, 56%) 0%, hsl(248, 70%, 36%) 100%);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .current-weather::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .current-info {
+      position: relative;
+      z-index: 1;
+    }
+
+    .location-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .location-date {
+      font-size: 0.875rem;
+      opacity: 0.8;
+    }
+
+    .current-temp {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .temp-value {
+      font-family: var(--font-family-heading);
+      font-size: clamp(3rem, 8vw, 5rem);
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .weather-icon-main {
+      width: 60px;
+      height: 60px;
+    }
+
+    /* Metrics */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    @media (min-width: 600px) {
+      .metrics {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .metric-card {
+      background: hsla(var(--neutral-0), 0.08);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .metric-label {
+      font-size: 0.875rem;
+      opacity: 0.7;
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Daily Forecast */
+    .daily-forecast {
+      margin-top: 0.5rem;
+    }
+
+    .daily-forecast h3 {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      opacity: 0.9;
+    }
+
+    .daily-list {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .daily-item {
+      background: hsla(var(--neutral-0), 0.08);
+      border-radius: var(--radius);
+      padding: 1rem 0.75rem;
+      min-width: 70px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .daily-day {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    .daily-icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    .daily-temps {
+      display: flex;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    .daily-high {
+      font-weight: 600;
+    }
+
+    .daily-low {
+      opacity: 0.7;
+    }
+
+    /* Hourly Forecast */
+    .hourly-forecast {
+      background: hsla(var(--neutral-0), 0.08);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .hourly-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .hourly-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .day-select {
+      background: hsla(var(--neutral-0), 0.1);
+      border: 1px solid hsla(var(--neutral-0), 0.2);
+      border-radius: var(--radius);
+      padding: 0.5rem 1rem;
+      color: inherit;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .hourly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .hourly-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid hsla(var(--neutral-0), 0.1);
+    }
+
+    .hourly-item:last-child {
+      border-bottom: none;
+    }
+
+    .hourly-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .hourly-icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    .hourly-time {
+      font-size: 0.9375rem;
+    }
+
+    .hourly-temp {
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    /* Accessibility */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid hsl(var(--blue-500));
+      outline-offset: 2px;
+    }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="5" fill="currentColor"/>
+          <path d="M12 2V4M12 20V22M4 12H2M22 12H20M6.34 6.34L4.93 4.93M19.07 19.07L17.66 17.66M6.34 17.66L4.93 19.07M19.07 4.93L17.66 6.34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Weather Now
+      </div>
+      <button class="units-dropdown">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 6v6l4 2"/>
+        </svg>
+        Units
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>How's the sky looking today?</h1>
+    </section>
+
+    <!-- Search -->
+    <section class="search-section">
+      <div class="search-container">
+        <input type="text" placeholder="Search for a place..." class="search-input" aria-label="Search for a city">
+        <button class="search-btn">Search</button>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Left Column -->
+      <div class="left-column">
+        <!-- Current Weather -->
+        <section class="current-weather" aria-label="Current weather">
+          <div class="current-info">
+            <h2 class="location-name">Berlin, Germany</h2>
+            <p class="location-date">Tuesday, Aug 5, 2025</p>
+          </div>
+          <div class="current-temp">
+            <img src="./assets/images/icon-sunny.webp" alt="Sunny" class="weather-icon-main">
+            <span class="temp-value">20°</span>
+          </div>
+        </section>
+
+        <!-- Metrics -->
+        <section class="metrics" aria-label="Weather metrics">
+          <div class="metric-card">
+            <span class="metric-label">Feels Like</span>
+            <span class="metric-value">18°</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Humidity</span>
+            <span class="metric-value">46%</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Wind</span>
+            <span class="metric-value">14 km/h</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Precipitation</span>
+            <span class="metric-value">0 mm</span>
+          </div>
+        </section>
+
+        <!-- Daily Forecast -->
+        <section class="daily-forecast" aria-labelledby="daily-heading">
+          <h3 id="daily-heading">Daily forecast</h3>
+          <div class="daily-list">
+            <article class="daily-item">
+              <span class="daily-day">Tue</span>
+              <img src="./assets/images/icon-partly-cloudy.webp" alt="Partly cloudy" class="daily-icon">
+              <div class="daily-temps">
+                <span class="daily-high">20°</span>
+                <span class="daily-low">16°</span>
+              </div>
+            </article>
+            <article class="daily-item">
+              <span class="daily-day">Wed</span>
+              <img src="./assets/images/icon-overcast.webp" alt="Overcast" class="daily-icon">
+              <div class="daily-temps">
+                <span class="daily-high">21°</span>
+                <span class="daily-low">15°</span>
+              </div>
+            </article>
+            <article class="daily-item">
+              <span class="daily-day">Thu</span>
+              <img src="./assets/images/icon-partly-cloudy.webp" alt="Partly cloudy" class="daily-icon">
+              <div class="daily-temps">
+                <span class="daily-high">24°</span>
+                <span class="daily-low">14°</span>
+              </div>
+            </article>
+            <article class="daily-item">
+              <span class="daily-day">Fri</span>
+              <img src="./assets/images/icon-rain.webp" alt="Rain" class="daily-icon">
+              <div class="daily-temps">
+                <span class="daily-high">20°</span>
+                <span class="daily-low">13°</span>
+              </div>
+            </article>
+            <article class="daily-item">
+              <span class="daily-day">Sat</span>
+              <img src="./assets/images/icon-drizzle.webp" alt="Drizzle" class="daily-icon">
+              <div class="daily-temps">
+                <span class="daily-high">21°</span>
+                <span class="daily-low">13°</span>
+              </div>
+            </article>
+            <article class="daily-item">
+              <span class="daily-day">Sun</span>
+              <img src="./assets/images/icon-overcast.webp" alt="Overcast" class="daily-icon">
+              <div class="daily-temps">
+                <span class="daily-high">26°</span>
+                <span class="daily-low">16°</span>
+              </div>
+            </article>
+            <article class="daily-item">
+              <span class="daily-day">Mon</span>
+              <img src="./assets/images/icon-fog.webp" alt="Fog" class="daily-icon">
+              <div class="daily-temps">
+                <span class="daily-high">24°</span>
+                <span class="daily-low">15°</span>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column - Hourly Forecast -->
+      <section class="hourly-forecast" aria-labelledby="hourly-heading">
+        <div class="hourly-header">
+          <h3 id="hourly-heading">Hourly forecast</h3>
+          <select class="day-select" aria-label="Select day">
+            <option>Tuesday</option>
+          </select>
+        </div>
+        <div class="hourly-list">
+          <div class="hourly-item">
+            <div class="hourly-left">
+              <img src="./assets/images/icon-partly-cloudy.webp" alt="" class="hourly-icon">
+              <span class="hourly-time">3 PM</span>
+            </div>
+            <span class="hourly-temp">20°</span>
+          </div>
+          <div class="hourly-item">
+            <div class="hourly-left">
+              <img src="./assets/images/icon-sunny.webp" alt="" class="hourly-icon">
+              <span class="hourly-time">4 PM</span>
+            </div>
+            <span class="hourly-temp">20°</span>
+          </div>
+          <div class="hourly-item">
+            <div class="hourly-left">
+              <img src="./assets/images/icon-sunny.webp" alt="" class="hourly-icon">
+              <span class="hourly-time">5 PM</span>
+            </div>
+            <span class="hourly-temp">20°</span>
+          </div>
+          <div class="hourly-item">
+            <div class="hourly-left">
+              <img src="./assets/images/icon-partly-cloudy.webp" alt="" class="hourly-icon">
+              <span class="hourly-time">6 PM</span>
+            </div>
+            <span class="hourly-temp">19°</span>
+          </div>
+          <div class="hourly-item">
+            <div class="hourly-left">
+              <img src="./assets/images/icon-overcast.webp" alt="" class="hourly-icon">
+              <span class="hourly-time">7 PM</span>
+            </div>
+            <span class="hourly-temp">18°</span>
+          </div>
+          <div class="hourly-item">
+            <div class="hourly-left">
+              <img src="./assets/images/icon-overcast.webp" alt="" class="hourly-icon">
+              <span class="hourly-time">8 PM</span>
+            </div>
+            <span class="hourly-temp">18°</span>
+          </div>
+          <div class="hourly-item">
+            <div class="hourly-left">
+              <img src="./assets/images/icon-overcast.webp" alt="" class="hourly-icon">
+              <span class="hourly-time">9 PM</span>
+            </div>
+            <span class="hourly-temp">17°</span>
+          </div>
+          <div class="hourly-item">
+            <div class="hourly-left">
+              <img src="./assets/images/icon-overcast.webp" alt="" class="hourly-icon">
+              <span class="hourly-time">10 PM</span>
+            </div>
+            <span class="hourly-temp">17°</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>. 
+    Coded by <a href="#">Your Name Here</a>.
+  </div>
+</body>
+</html>
